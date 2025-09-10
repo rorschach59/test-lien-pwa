@@ -1,5 +1,5 @@
 [build]
-  publish = "/home/reimpo/Documents/dev/test-lien-pwa"
+  publish = "."
 
 # S'assurer que le SW n'est pas mis en cache agressivement
 [[headers]]
