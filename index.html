@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111111">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <title>Notifications push — Démo WonderPush</title>
+    <style>
+        html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #0f1218; color: #e5e7eb; }
+        .container { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .card { max-width: 560px; width: 100%; background: #151a23; border: 1px solid #2a3342; border-radius: 12px; padding: 24px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+        h1 { margin: 0 0 8px; font-size: 20px; }
+        p { margin: 0 0 16px; color: #b8c0cc; }
+        .actions { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+        .btn { appearance: none; border: 0; padding: 12px 16px; border-radius: 10px; background: #22c55e; color: #0a0f17; font-weight: 700; cursor: pointer; }
+        .btn[disabled] { opacity: .6; cursor: not-allowed; }
+        .note { font-size: 12px; color: #93a0b2; margin-top: 8px; }
+        a { color: #61dafb; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Activer les notifications push</h1>
+            <p>Un clic suffit : votre navigateur vous demandera l'autorisation. Aucune installation n'est requise.</p>
+            <div class="actions">
+                <button id="subscribeBtn" class="btn">Activer les notifications</button>
+                <span id="status" aria-live="polite"></span>
+            </div>
+            <p class="note">Compatible Chrome, Firefox, Opera, et Safari (voir notes iOS).</p>
+        </div>
+    </div>
+
+    <!-- WonderPush SDK loader -->
+    <script src="https://cdn.by.wonderpush.com/sdk/1.1/wonderpush-loader.min.js" async></script>
+    <script>
+    (function() {
+        window.WonderPush = window.WonderPush || [];
+        // Initialisation du SDK WonderPush (utilise votre webKey)
+        WonderPush.push(["init", {
+            webKey: "350af2cec42e05fd3e0e8e5e1ee349f43b653a1bd0c5824fbf2c0479c9ca6c10",
+            serviceWorkerUrl: "/wonderpush-sw.js"
+        }]);
+
+        var subscribeBtn = document.getElementById('subscribeBtn');
+        var statusEl = document.getElementById('status');
+
+        function setStatus(text) { statusEl.textContent = text || ""; }
+
+        function updateSupportState(WP) {
+            try {
+                var supported = WP.isNativePushNotificationSupported ? WP.isNativePushNotificationSupported() : true;
+                if (!supported) {
+                    subscribeBtn.setAttribute('disabled', 'disabled');
+                    setStatus("Notifications non supportées sur ce navigateur.");
+                }
+            } catch (e) {
+                // Laissez le bouton actif si incertain
+            }
+        }
+
+        subscribeBtn.addEventListener('click', function() {
+            setStatus("Demande d'autorisation...");
+            WonderPush.push(function(WP) {
+                updateSupportState(WP);
+                if (WP.subscribeToNotifications) {
+                    WP.subscribeToNotifications()
+                        .then(function() { setStatus("Abonné. Vous recevrez maintenant les notifications."); })
+                        .catch(function(err) {
+                            console.error(err);
+                            setStatus("Autorisation refusée ou erreur. Réessayez.");
+                        });
+                } else {
+                    setStatus("SDK non prêt. Réessayez dans un instant.");
+                }
+            });
+        });
+
+        // Met à jour l'état dès que le SDK est prêt
+        WonderPush.push(function(WP) { updateSupportState(WP); });
+    })();
+    </script>
+</body>
+</html>
+
+

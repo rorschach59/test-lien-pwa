@@ -1,0 +1,16 @@
+[build]
+  publish = "/home/reimpo/Documents/dev/test-lien-pwa"
+
+# S'assurer que le SW n'est pas mis en cache agressivement
+[[headers]]
+  for = "/wonderpush-sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Type MIME du manifeste
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+
